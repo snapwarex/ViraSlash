@@ -7,11 +7,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build Android APK
-        uses: kivy/action-buildozer@v1
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          buildozer-version: stable
-          repository-root: .
+          python-version: '3.10'
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+
+      - name: Build APK in Virtual Environment
+        run: |
+          python -m venv venv
+          source venv/bin/activate
+          pip install --upgrade pip wheel setuptools
+          pip install buildozer "cython<3.0"
+          yes | buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
