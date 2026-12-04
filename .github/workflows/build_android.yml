@@ -14,10 +14,11 @@ jobs:
 
       - name: Install Buildozer & Compatible Cython
         run: |
-          pip3 install --upgrade buildozer "cython<3.0"
+          pip3 install --break-system-packages --upgrade buildozer "cython<3.0" setuptools
 
       - name: Build APK
         run: |
+          export PATH="$HOME/.local/bin:$PATH"
           yes | buildozer -v android debug
 
       - name: Upload APK
